@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mario & Luigi: Superstar Saga</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #080d18;
+      }
+
+      body {
+        position: relative;
+      }
+
+      #game-shell,
+      #game {
+        width: 100%;
+        height: 100%;
+      }
+
+      #game-shell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 50% 20%, rgba(39, 94, 156, 0.42), transparent 36rem),
+          linear-gradient(145deg, #172746 0%, #080d18 68%);
+      }
+
+      #game {
+        position: absolute;
+        inset: 0;
+      }
+
+      #game > canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
+
+      #loader {
+        z-index: 10;
+        width: min(30rem, calc(100% - 2rem));
+        text-align: center;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 1.25rem;
+        background: rgba(8, 13, 24, 0.88);
+        box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.38);
+        backdrop-filter: blur(16px);
+      }
+
+      #loader h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.35rem, 5vw, 2.25rem);
+      }
+
+      #loader p {
+        margin: 0 0 1.25rem;
+        color: #bdc8dc;
+        line-height: 1.5;
+      }
+
+      #rom-file {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #choose-rom {
+        display: inline-flex;
+        min-height: 3rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 0.75rem 1.25rem;
+        color: #fff;
+        background: #2877dc;
+        font-weight: 750;
+        cursor: pointer;
+        box-shadow: 0 0.5rem 1.5rem rgba(40, 119, 220, 0.28);
+      }
+
+      #choose-rom:hover {
+        background: #3987e8;
+      }
+
+      #loader.loading #choose-rom {
+        pointer-events: none;
+        opacity: 0.65;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game-shell">
+      <section id="loader" aria-live="polite">
+        <h1>Mario &amp; Luigi: Superstar Saga</h1>
+        <p>Select your own legally obtained GBA ROM to start the game fullscreen.</p>
+        <label id="choose-rom" for="rom-file">Choose GBA ROM</label>
+        <input id="rom-file" type="file" accept=".gba,application/octet-stream" />
+      </section>
+      <div id="game"></div>
+    </main>
+
+    <script>
+      window.EJS_player = "#game";
+      window.EJS_core = "gba";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_color = "#2877dc";
+      window.EJS_startOnLoaded = true;
+      window.EJS_fullscreen = true;
+
+      const fileInput = document.querySelector("#rom-file");
+      const loader = document.querySelector("#loader");
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        loader.classList.add("loading");
+        loader.queryContent = "Loading...";
+        const title = loader.querySelector("h1");
+        const copy = loader.querySelector("p");
+        title.textContent = "Loading game";
+        copy.textContent = "Preparing the emulator...";
+
+        window.EJS_gameName = file.name.replace(/\.gba$/i, "") || "GBA Game";
+        window.EJS_gameUrl = URL.createObjectURL(file);
+
+        const script = document.createElement("script");
+        script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+        script.onerror = () => {
+          title.textContent = "Emulator unavailable";
+          copy.textContent = "The emulator CDN could not be reached. Check your connection and try again.";
+          loader.classList.remove("loading");
+        };
+        document.body.appendChild(script);
+      });
+    </script>
+  </body>
+</html>
